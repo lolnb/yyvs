@@ -17,10 +17,13 @@ export type AssistantMessage = {
   role: "assistant"
   text: string
   thinkingSteps?: string[]
+  /** Fully completed thinking steps */
   revealedSteps?: number
+  /** Partial text for the step currently streaming */
+  streamingThinkingText?: string
   followUpQuestions?: string[]
   assessment?: Assessment
-  status: "thinking" | "done"
+  status: "thinking" | "streaming" | "done"
 }
 
 export type ChatMessage = UserMessage | AssistantMessage

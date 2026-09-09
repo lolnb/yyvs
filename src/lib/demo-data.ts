@@ -23,9 +23,9 @@ export type Assessment = {
 }
 
 export const DIGITAL_DEPARTMENT_CONTACT: ContactPerson = {
-  name: "林晓舟",
-  role: "数字化立项对接人",
-  channel: "企业微信 / 数字化项目组",
+  name: "韩宇翔",
+  role: "产品经理",
+  channel: "数字化管理本部",
 }
 
 export const RESOURCE_CALENDAR_SAMPLE: ResourceDay[] = [
@@ -39,6 +39,16 @@ export const RESOURCE_CALENDAR_SAMPLE: ResourceDay[] = [
   { date: "09-18", label: "周四", load: "空闲" },
 ]
 
-export const GUIDE_TITLE = "今天想推进什么需求？"
+/**
+ * Guide copy — macOS / MacBook Pro Chinese marketing rhythm:
+ * short display lines, calm benefit, no feature laundry lists.
+ */
+export const NAV_PRODUCT_NAME = "数字化需求探索"
+export const GUIDE_TITLE = "积极沟通 一起实现"
 export const GUIDE_SUBTITLE =
-  "描述业务目标，我会评估复杂度、工作量、资源排期，并告诉你立项该找谁。"
+  "我会帮你评估项目复杂程度、工作量与排期计划。"
+
+export const GUIDE_TITLE_CONTINUED = "再补充一些细节。"
+export const GUIDE_SUBTITLE_CONTINUED = "信息越充分，评估就越准确。"
+
+export const COMPOSER_PLACEHOLDER = "请描述你的详细需求…"

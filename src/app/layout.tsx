@@ -15,12 +15,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://yyvs.com"),
-  title: "数字化需求助手",
-  description: "描述业务需求，评估复杂度、工作量与排期",
-  applicationName: "数字化需求助手",
+  title: "数字化需求探索",
+  description: "积极沟通 一起实现。我会帮你评估项目复杂程度、工作量与排期计划。",
+  applicationName: "数字化需求探索",
   openGraph: {
-    title: "数字化需求助手",
-    description: "描述业务需求，评估复杂度、工作量与排期",
+    title: "数字化需求探索",
+    description: "积极沟通 一起实现。我会帮你评估项目复杂程度、工作量与排期计划。",
     url: "https://yyvs.com",
     siteName: "数字化需求助手",
     type: "website",

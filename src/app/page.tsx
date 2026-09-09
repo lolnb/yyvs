@@ -3,41 +3,64 @@
 import { useState } from 'react'
 import { RobotBackground } from '@/components/robot-background'
 import { ChatPanel } from '@/components/chat/chat-panel'
-import { GUIDE_SUBTITLE, GUIDE_TITLE } from '@/lib/demo-data'
+import { LiquidGlassFilters } from '@/components/ui/liquid-glass-filters'
+import { SiteLogo } from '@/components/site-logo'
+import { AccountMenu } from '@/components/account-menu'
+import { HeroDrawTitle } from '@/components/hero-draw-title'
+import {
+  GUIDE_SUBTITLE,
+  GUIDE_TITLE,
+  NAV_PRODUCT_NAME,
+} from '@/lib/demo-data'
 
 export default function Home() {
   const [started, setStarted] = useState(false)
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-black">
+      <LiquidGlassFilters />
       <RobotBackground />
 
-      {/* Lower-half atmosphere only — keeps robot upper body clear */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%]">
-        <div className="absolute inset-0 bg-gradient-to-t from-[#02060c] via-[#02060c]/70 to-transparent" />
-        <div className="tech-grid absolute inset-0 opacity-[0.35]" />
-        <div className="tech-glow absolute inset-x-0 bottom-0 h-40" />
+      <header className="site-nav pointer-events-none absolute inset-x-0 top-0 z-30">
+        <div className="site-nav-bar pointer-events-auto">
+          <div className="site-nav-left">
+            <a href="/" aria-label="首页" className="site-nav-logo">
+              <SiteLogo />
+            </a>
+            <span className="site-nav-title">{NAV_PRODUCT_NAME}</span>
+          </div>
+          <AccountMenu />
+        </div>
+      </header>
+
+      {/* Soft ground — weaker when chatting so replies can overlay the robot */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-500 ${
+          started ? 'h-[28%] opacity-70' : 'h-[42%] opacity-100'
+        }`}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[48%] flex-col justify-end">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-2">
-          <div className="tech-guide text-center">
-            <div className="tech-status">
-              <span className="tech-status-dot" />
-              <span>SYSTEM ONLINE</span>
-              <span className="tech-status-sep" />
-              <span>REQ ADVISOR</span>
-            </div>
-            <h1 className="tech-title">
-              {started ? '继续补充你的需求' : GUIDE_TITLE}
-            </h1>
-            <p className="tech-subtitle">
-              {started
-                ? '我会根据新信息更新复杂度、排期与对接建议'
-                : GUIDE_SUBTITLE}
-            </p>
-          </div>
-          <ChatPanel onConversationStart={() => setStarted(true)} />
+      {/* Full column under nav: replies fill down to the composer */}
+      <div
+        className={`app-ui pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col ${
+          started ? 'app-ui-chatting' : ''
+        }`}
+        style={{
+          top: 'calc(44px + env(safe-area-inset-top, 0px))',
+        }}
+      >
+        <div className="pointer-events-auto mx-auto flex h-full w-full max-w-[740px] min-h-0 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+          <ChatPanel
+            onConversationStart={() => setStarted(true)}
+            hero={
+              <header className="hero-copy text-center">
+                <HeroDrawTitle text={GUIDE_TITLE} />
+                <p className="hero-subtitle">{GUIDE_SUBTITLE}</p>
+              </header>
+            }
+          />
         </div>
       </div>
     </main>

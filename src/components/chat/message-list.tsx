@@ -6,7 +6,7 @@ import type { Assessment } from "@/lib/demo-data"
 
 function AssessmentCard({ assessment }: { assessment: Assessment }) {
   return (
-    <div className="assessment-card">
+    <div className="assessment-card reveal-block">
       <div className="assessment-row">
         <span className="assessment-label">场景</span>
         <span>{assessment.scenario}</span>
@@ -81,38 +81,67 @@ export function MessageList({ messages, bottomRef }: MessageListProps) {
 
         const revealed = message.revealedSteps ?? 0
         const steps = message.thinkingSteps ?? []
+        const streamingThinking = message.streamingThinkingText
+        const showThinking =
+          steps.length > 0 &&
+          (revealed > 0 ||
+            streamingThinking != null ||
+            message.status === "thinking")
 
         return (
           <div key={message.id} className="message-row message-row-assistant">
             <div className="bubble bubble-assistant">
-              {steps.length > 0 ? (
+              {showThinking ? (
                 <div className="thinking-block">
                   <div className="thinking-title">分析与思考</div>
                   <ol className="thinking-list">
                     {steps.slice(0, revealed).map((step, index) => (
-                      <li key={`${message.id}-step-${index}`}>{step}</li>
+                      <li
+                        key={`${message.id}-step-${index}`}
+                        className="thinking-item is-complete"
+                      >
+                        {step}
+                      </li>
                     ))}
+                    {message.status === "thinking" &&
+                    streamingThinking != null ? (
+                      <li className="thinking-item is-streaming">
+                        {streamingThinking}
+                        <span className="stream-caret" aria-hidden />
+                      </li>
+                    ) : null}
                   </ol>
-                  {message.status === "thinking" && revealed < steps.length ? (
-                    <div className="thinking-pulse">继续分析中…</div>
-                  ) : null}
                 </div>
               ) : null}
 
-              {message.status === "done" ? (
-                <>
-                  <p className="whitespace-pre-wrap">{message.text}</p>
-                  {message.followUpQuestions?.length ? (
-                    <ul className="followup-list">
-                      {message.followUpQuestions.map((question) => (
-                        <li key={question}>{question}</li>
+              {message.status === "streaming" || message.status === "done" ? (
+                <div className="reply-block">
+                  {message.text || message.status === "streaming" ? (
+                    <p className="whitespace-pre-wrap reply-text">
+                      {message.text}
+                      {message.status === "streaming" ? (
+                        <span className="stream-caret" aria-hidden />
+                      ) : null}
+                    </p>
+                  ) : null}
+                  {message.status === "done" &&
+                  message.followUpQuestions?.length ? (
+                    <ul className="followup-list reveal-block">
+                      {message.followUpQuestions.map((question, index) => (
+                        <li
+                          key={question}
+                          className="followup-item"
+                          style={{ animationDelay: `${index * 70}ms` }}
+                        >
+                          {question}
+                        </li>
                       ))}
                     </ul>
                   ) : null}
-                  {message.assessment ? (
+                  {message.status === "done" && message.assessment ? (
                     <AssessmentCard assessment={message.assessment} />
                   ) : null}
-                </>
+                </div>
               ) : null}
             </div>
           </div>
