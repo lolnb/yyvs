@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RobotBackground } from '@/components/robot-background'
 import { ChatPanel } from '@/components/chat/chat-panel'
-import { LiquidGlassFilters } from '@/components/ui/liquid-glass-filters'
+import { setGlassTempo } from '@/components/liquid-glass/engine'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { SiteLogo } from '@/components/site-logo'
 import { AccountMenu } from '@/components/account-menu'
 import { HeroDrawTitle } from '@/components/hero-draw-title'
@@ -16,19 +17,26 @@ import {
 export default function Home() {
   const [started, setStarted] = useState(false)
 
+  useEffect(() => {
+    setGlassTempo('quick')
+    return () => setGlassTempo('default')
+  }, [])
+
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-black">
-      <LiquidGlassFilters />
       <RobotBackground />
 
       <header className="site-nav pointer-events-none absolute inset-x-0 top-0 z-30">
         <div className="site-nav-bar pointer-events-auto">
-          <div className="site-nav-left">
-            <a href="/" aria-label="首页" className="site-nav-logo">
-              <SiteLogo />
+          <GlassButton asChild size="lg" className="site-nav-home !px-3 sm:!px-4">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Reloading resets the local conversation. */}
+            <a href="/" aria-label="首页">
+              <span className="site-nav-brand">
+                <SiteLogo />
+                {NAV_PRODUCT_NAME}
+              </span>
             </a>
-            <span className="site-nav-title">{NAV_PRODUCT_NAME}</span>
-          </div>
+          </GlassButton>
           <AccountMenu />
         </div>
       </header>
@@ -48,7 +56,7 @@ export default function Home() {
           started ? 'app-ui-chatting' : ''
         }`}
         style={{
-          top: 'calc(44px + env(safe-area-inset-top, 0px))',
+          top: 'calc(var(--site-nav-height) + env(safe-area-inset-top, 0px))',
         }}
       >
         <div className="pointer-events-auto mx-auto flex h-full w-full max-w-[740px] min-h-0 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">

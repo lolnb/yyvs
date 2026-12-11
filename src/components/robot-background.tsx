@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import type { Application, SplineEventName } from "@splinetool/runtime"
 import { SplineScene } from "@/components/ui/splite"
 
@@ -15,17 +15,32 @@ const EYE_EVENT_OBJECTS = [
 
 const VIDEO_OBJECT_ID = "ede530fe-2372-405d-96a3-cd68daee0858"
 
+function playEyeVideo(video: HTMLVideoElement) {
+  video.muted = true
+  video.defaultMuted = true
+  video.playsInline = true
+  video.loop = true
+  video.setAttribute("playsinline", "true")
+  video.setAttribute("webkit-playsinline", "true")
+  video.setAttribute("x5-playsinline", "true")
+  video.setAttribute("x5-video-player-type", "h5")
+  void video.play().catch(() => {})
+}
+
 export function RobotBackground() {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const userTouchedRef = useRef(false)
   const swipeRafRef = useRef(0)
   const appRef = useRef<Application | null>(null)
+  const cleanupSceneRef = useRef<(() => void) | null>(null)
   const eyeVideosRef = useRef<HTMLVideoElement[]>([])
   const swipePointerRef = useRef<{
     canvas: HTMLCanvasElement
     clientX: number
     clientY: number
   } | null>(null)
+
+  useEffect(() => () => cleanupSceneRef.current?.(), [])
 
   const collectEyeVideos = useCallback((app: Application) => {
     const videos = new Set<HTMLVideoElement>()
@@ -76,17 +91,7 @@ export function RobotBackground() {
       const source = app ?? appRef.current
       const videos = source ? collectEyeVideos(source) : eyeVideosRef.current
 
-      for (const video of videos) {
-        video.muted = true
-        video.defaultMuted = true
-        video.playsInline = true
-        video.loop = true
-        video.setAttribute("playsinline", "true")
-        video.setAttribute("webkit-playsinline", "true")
-        video.setAttribute("x5-playsinline", "true")
-        video.setAttribute("x5-video-player-type", "h5")
-        void video.play().catch(() => {})
-      }
+      videos.forEach(playEyeVideo)
     },
     [collectEyeVideos],
   )
@@ -216,13 +221,17 @@ export function RobotBackground() {
 
   const handleLoad = useCallback(
     (app: Application) => {
+      cleanupSceneRef.current?.()
       appRef.current = app
+      userTouchedRef.current = false
+      const events = new AbortController()
       openEyes(app)
-      window.setTimeout(() => openEyes(app), 200)
+      const retryEyes = window.setTimeout(() => openEyes(app), 200)
 
       const unlockOnWeChat = () => openEyes(app)
       document.addEventListener("WeixinJSBridgeReady", unlockOnWeChat, {
         once: true,
+        signal: events.signal,
       })
       const weixin = (window as unknown as { WeixinJSBridge?: unknown })
         .WeixinJSBridge
@@ -230,28 +239,35 @@ export function RobotBackground() {
 
       const canvas = app.canvas
       const onFirstRealTouch = (event: Event) => {
-        if ("isTrusted" in event && event.isTrusted === false) return
+        if (userTouchedRef.current || !event.isTrusted) return
         userTouchedRef.current = true
         releaseSwipePointer()
         playEyeVideos(app)
       }
       canvas.addEventListener("pointerdown", onFirstRealTouch, {
         capture: true,
+        signal: events.signal,
       })
       canvas.addEventListener("touchstart", onFirstRealTouch, {
         capture: true,
         passive: true,
+        signal: events.signal,
       })
       window.addEventListener("touchstart", onFirstRealTouch, {
         capture: true,
         passive: true,
+        signal: events.signal,
       })
 
       const isWeChat = /MicroMessenger/i.test(navigator.userAgent)
-      if (!isWeChat) {
-        window.setTimeout(() => {
-          dispatchCenterSlightUpSwipe()
-        }, 280)
+      const introSwipe = isWeChat ? undefined : window.setTimeout(dispatchCenterSlightUpSwipe, 280)
+
+      cleanupSceneRef.current = () => {
+        events.abort()
+        window.clearTimeout(retryEyes)
+        window.clearTimeout(introSwipe)
+        releaseSwipePointer()
+        appRef.current = null
       }
     },
     [dispatchCenterSlightUpSwipe, openEyes, playEyeVideos, releaseSwipePointer],
@@ -259,7 +275,8 @@ export function RobotBackground() {
 
   return (
     <div ref={rootRef} className="absolute inset-0 overflow-hidden bg-black">
-      <div className="h-full w-[calc(100%+26px)]">
+      {/* Keep glass backdrop snapshots from copying the full-screen WebGL canvas. */}
+      <div data-glass-skip="" className="h-full w-[calc(100%+26px)]">
         <SplineScene
           scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
           className="h-full w-full"

@@ -2,6 +2,7 @@
 
 import type { RefObject } from "react"
 import type { ChatMessage } from "@/components/chat/types"
+import { GlassCard } from "@/components/liquid-glass/glass-card"
 import type { Assessment } from "@/lib/demo-data"
 
 function AssessmentCard({ assessment }: { assessment: Assessment }) {
@@ -40,13 +41,13 @@ function AssessmentCard({ assessment }: { assessment: Assessment }) {
         <span className="assessment-label">建议排期</span>
         <span>{assessment.suggestedSchedule}</span>
       </div>
-      <div className="assessment-contact">
-        <div className="assessment-label">立项联系人</div>
-        <div className="mt-1 font-medium text-white">
+      <GlassCard blur={5} tint={0.78} className="assessment-contact rounded-2xl">
+        <div className="assessment-label !text-current opacity-70">立项联系人</div>
+        <div className="mt-1 font-medium">
           {assessment.contact.name} · {assessment.contact.role}
         </div>
-        <div className="text-white/65">{assessment.contact.channel}</div>
-      </div>
+        <div className="opacity-75">{assessment.contact.channel}</div>
+      </GlassCard>
     </div>
   )
 }
@@ -63,18 +64,18 @@ export function MessageList({ messages, bottomRef }: MessageListProps) {
         if (message.role === "user") {
           return (
             <div key={message.id} className="message-row message-row-user">
-              <div className="bubble bubble-user">
+              <GlassCard tint={0.68} blur={6} className="bubble bubble-user rounded-[1.375rem_1.375rem_0.5rem_1.375rem]">
                 {message.text ? <p>{message.text}</p> : null}
                 {message.attachments.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {message.attachments.map((file) => (
-                      <span key={file.id} className="attachment-chip solid">
+                      <span key={file.id} className="attachment-chip">
                         {file.kind === "image" ? "图片" : "文件"} · {file.name}
                       </span>
                     ))}
                   </div>
                 ) : null}
-              </div>
+              </GlassCard>
             </div>
           )
         }

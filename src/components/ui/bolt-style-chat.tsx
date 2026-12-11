@@ -1,118 +1,99 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Menu, MenuContent, MenuTrigger } from '@ui-sdk/react/menu'
 import {
   Plus,
   Paperclip,
-  Image,
+  Image as ImageIcon,
   FileText,
   ChevronDown,
-  Check,
   Sparkles,
   Zap,
   Brain,
   SendHorizontal,
+  X,
 } from 'lucide-react'
 import type { ChatAttachment } from '@/components/chat/types'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassCard } from '@/components/liquid-glass/glass-card'
+import {
+  GlassMenuItem,
+  GlassMenuRadioGroup,
+  GlassMenuRadioItem,
+} from '@/components/liquid-glass/glass-menu'
+import { SURFACE_CARD } from '@/components/liquid-glass/glass-popup'
 import { COMPOSER_PLACEHOLDER } from '@/lib/demo-data'
 
-interface Model {
-  id: string
-  name: string
-  description: string
-  icon: React.ReactNode
-  badge?: string
-}
-
-const models: Model[] = [
+const models = [
   {
     id: 'advisor-fast',
     name: '快速评估',
     description: '适合初评与排期建议',
-    icon: <Zap className="size-4 text-[#f5f5f7]/70" />,
+    icon: Zap,
     badge: '默认',
   },
   {
     id: 'advisor-deep',
     name: '深度分析',
     description: '更细的工作量拆解',
-    icon: <Sparkles className="size-4 text-[#f5f5f7]/70" />,
+    icon: Sparkles,
     badge: '推荐',
   },
   {
     id: 'advisor-lite',
     name: '轻量模式',
     description: '更快给出方向',
-    icon: <Brain className="size-4 text-[#f5f5f7]/70" />,
+    icon: Brain,
   },
 ]
 
+function ComposerMenuContent({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <MenuContent
+      side="top"
+      align="start"
+      sideOffset={8}
+      data-glass-skip=""
+      render={<GlassCard {...SURFACE_CARD} />}
+      className={`popup-menu min-w-44 p-1.5 text-[15px] outline-none transition-opacity duration-150 ease-out data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-reduce:transition-none ${className}`}
+    >
+      <div className="popup-menu-items">{children}</div>
+    </MenuContent>
+  )
+}
+
 function ModelSelector() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [selected, setSelected] = useState(models[0])
+  const [value, setValue] = useState(models[0].id)
+  const selected = models.find((model) => model.id === value) ?? models[0]
+  const SelectedIcon = selected.icon
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium tracking-[-0.01em] text-[#a1a1a6] transition-all duration-200 hover:bg-white/8 hover:text-[#f5f5f7] active:scale-95"
+    <Menu>
+      <MenuTrigger
+        render={<GlassButton size="lg" pull={false} className="group !px-3 !font-medium sm:!px-4" />}
       >
-        {selected.icon}
+        <SelectedIcon aria-hidden />
         <span>{selected.name}</span>
-        <ChevronDown
-          className={`size-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-
-      {isOpen ? (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="liquid-menu absolute bottom-full left-0 z-50 mb-2 min-w-[220px] overflow-hidden">
-            <div className="relative z-[1] p-1.5">
-              <div className="px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.06em] text-[#86868b] uppercase">
-                选择模式
-              </div>
-              {models.map((model) => (
-                <button
-                  key={model.id}
-                  type="button"
-                  onClick={() => {
-                    setSelected(model)
-                    setIsOpen(false)
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-left transition-all duration-150 ${
-                    selected.id === model.id
-                      ? 'bg-white/12 text-[#f5f5f7]'
-                      : 'text-[#a1a1a6] hover:bg-white/8 hover:text-[#f5f5f7]'
-                  }`}
-                >
-                  <div className="shrink-0">{model.icon}</div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium tracking-[-0.01em]">
-                        {model.name}
-                      </span>
-                      {model.badge ? (
-                        <span className="rounded-full border border-[rgba(217,207,207,0.28)] bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-[#f5f5f7]/80">
-                          {model.badge}
-                        </span>
-                      ) : null}
-                    </div>
-                    <span className="text-[11px] text-[#86868b]">
-                      {model.description}
-                    </span>
-                  </div>
-                  {selected.id === model.id ? (
-                    <Check className="size-4 shrink-0 text-[#f5f5f7]/80" />
-                  ) : null}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
-      ) : null}
-    </div>
+        <ChevronDown aria-hidden className="opacity-60 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+      </MenuTrigger>
+      <ComposerMenuContent className="w-60">
+        <GlassMenuRadioGroup aria-label="选择模式" value={value} onValueChange={setValue}>
+          {models.map(({ id, name, description, icon: Icon, badge }) => (
+            <GlassMenuRadioItem key={id} value={id} label={name} closeOnSelect className="!h-12">
+              <Icon aria-hidden className="opacity-75" />
+              <span className="grid gap-0.5">
+                <span className="flex items-center gap-2 text-sm">
+                  {name}
+                  {badge ? <span className="text-[10px] opacity-65">{badge}</span> : null}
+                </span>
+                <span className="text-[11px] opacity-70">{description}</span>
+              </span>
+            </GlassMenuRadioItem>
+          ))}
+        </GlassMenuRadioGroup>
+      </ComposerMenuContent>
+    </Menu>
   )
 }
 
@@ -133,7 +114,6 @@ export function BoltStyleComposer({
 }: BoltStyleComposerProps) {
   const [message, setMessage] = useState('')
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
-  const [showAttachMenu, setShowAttachMenu] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
@@ -148,22 +128,16 @@ export function BoltStyleComposer({
   const canSend =
     !disabled && (message.trim().length > 0 || attachments.length > 0)
 
-  const handleFiles = (files: FileList | null, kindHint?: 'image' | 'file') => {
+  const handleFiles = (files: FileList | null, kindHint: 'image' | 'file') => {
     if (!files?.length) return
-    const next = [...attachments]
-    for (const file of Array.from(files)) {
-      next.push({
-        id: makeId(),
-        name: file.name,
-        type: file.type || 'application/octet-stream',
-        size: file.size,
-        kind:
-          kindHint === 'image' || file.type.startsWith('image/')
-            ? 'image'
-            : 'file',
-      })
-    }
-    setAttachments(next.slice(0, 5))
+    const added = Array.from(files, (file): ChatAttachment => ({
+      id: makeId(),
+      name: file.name,
+      type: file.type || 'application/octet-stream',
+      size: file.size,
+      kind: kindHint === 'image' || file.type.startsWith('image/') ? 'image' : 'file',
+    }))
+    setAttachments((previous) => [...previous, ...added].slice(0, 5))
     if (fileInputRef.current) fileInputRef.current.value = ''
     if (imageInputRef.current) imageInputRef.current.value = ''
   }
@@ -173,130 +147,84 @@ export function BoltStyleComposer({
     onSend({ text: message.trim(), attachments })
     setMessage('')
     setAttachments([])
-    setShowAttachMenu(false)
   }
 
   return (
     <div className="relative mx-auto w-full max-w-[640px]">
-      <div className="liquid-shell">
-        <div className="liquid-shell-blur backdrop-blur-[40px] backdrop-saturate-150" />
-        <div className="liquid-shell-rim" />
-        <div className="liquid-shell-shine" />
-        <div className="liquid-shell-body">
-          {attachments.length > 0 ? (
-            <div className="flex flex-wrap gap-2 px-4 pt-3.5">
-              {attachments.map((file) => (
-                <button
-                  key={file.id}
-                  type="button"
-                  onClick={() =>
-                    setAttachments((prev) =>
-                      prev.filter((item) => item.id !== file.id),
-                    )
-                  }
-                  className="attachment-chip"
-                  title="点击移除"
-                >
-                  {file.kind === 'image' ? (
-                    <Image className="size-3.5 shrink-0" />
-                  ) : (
-                    <FileText className="size-3.5 shrink-0" />
-                  )}
+      <GlassCard tint={0.5} blur={6} className="composer-card">
+        {attachments.length > 0 ? (
+          <div className="flex flex-wrap gap-2 px-3 pt-3">
+            {attachments.map((file) => (
+              <GlassButton
+                key={file.id}
+                size="sm"
+                material="tinted"
+                className="max-w-full min-w-0 bg-neutral-800 text-white"
+                aria-label={`移除 ${file.name}`}
+                title={file.name}
+                onClick={() => setAttachments((previous) => previous.filter((item) => item.id !== file.id))}
+              >
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {file.kind === 'image' ? <ImageIcon aria-hidden /> : <FileText aria-hidden />}
                   <span className="truncate">{file.name}</span>
-                  <span aria-hidden>×</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
+                  <X aria-hidden />
+                </span>
+              </GlassButton>
+            ))}
+          </div>
+        ) : null}
 
-          <div>
-            <textarea
-              ref={textareaRef}
-              value={message}
-              disabled={disabled}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  handleSubmit()
-                }
-              }}
-              placeholder={placeholder}
-              className="min-h-[56px] max-h-[140px] w-full resize-none bg-transparent px-5 pt-4 pb-1.5 text-[17px] leading-[1.35] tracking-[-0.022em] text-[#f5f5f7] placeholder:text-[#6e6e73] focus:outline-none disabled:opacity-50"
-              style={{ height: '56px' }}
-            />
+        <textarea
+          ref={textareaRef}
+          value={message}
+          disabled={disabled}
+          aria-label={placeholder}
+          onChange={(event) => setMessage(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              handleSubmit()
+            }
+          }}
+          placeholder={placeholder}
+          className="block min-h-14 max-h-[140px] w-full resize-none bg-transparent px-5 pt-4 pb-1.5 text-[17px] leading-[1.35] tracking-[-0.022em] focus:outline-none disabled:opacity-50"
+        />
+
+        <div className="flex items-center justify-between gap-2 px-2.5 pt-0.5 pb-2.5 sm:px-3">
+          <div className="flex items-center gap-2">
+            <Menu>
+              <MenuTrigger
+                disabled={disabled}
+                aria-label="添加附件"
+                render={<GlassButton size="lg" pull={false} className="w-12 !px-0" icon={<Plus aria-hidden />} />}
+              />
+              <ComposerMenuContent>
+                <GlassMenuItem label="上传文件" onSelect={() => fileInputRef.current?.click()}>
+                  <Paperclip aria-hidden />
+                  上传文件
+                </GlassMenuItem>
+                <GlassMenuItem label="添加图片" onSelect={() => imageInputRef.current?.click()}>
+                  <ImageIcon aria-hidden />
+                  添加图片
+                </GlassMenuItem>
+              </ComposerMenuContent>
+            </Menu>
+            <ModelSelector />
           </div>
 
-          <div className="flex items-center justify-between px-3 pb-2.5 pt-0.5">
-            <div className="flex items-center gap-0.5">
-              <div className="relative">
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => setShowAttachMenu(!showAttachMenu)}
-                  className="liquid-icon-btn"
-                  aria-label="添加附件"
-                >
-                  <Plus
-                    className={`size-4 transition-transform duration-200 ${showAttachMenu ? 'rotate-45' : ''}`}
-                  />
-                </button>
-
-                {showAttachMenu ? (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setShowAttachMenu(false)}
-                    />
-                    <div className="liquid-menu absolute bottom-full left-0 z-50 mb-2 overflow-hidden">
-                      <div className="min-w-[176px] p-1.5">
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-[#a1a1a6] transition-all duration-150 hover:bg-white/10 hover:text-[#f5f5f7]"
-                          onClick={() => {
-                            setShowAttachMenu(false)
-                            fileInputRef.current?.click()
-                          }}
-                        >
-                          <Paperclip className="size-4" />
-                          <span className="text-[15px] tracking-[-0.01em]">
-                            上传文件
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2 text-[#a1a1a6] transition-all duration-150 hover:bg-white/10 hover:text-[#f5f5f7]"
-                          onClick={() => {
-                            setShowAttachMenu(false)
-                            imageInputRef.current?.click()
-                          }}
-                        >
-                          <Image className="size-4" />
-                          <span className="text-[15px] tracking-[-0.01em]">
-                            添加图片
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                ) : null}
-              </div>
-              <ModelSelector />
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={!canSend}
-              className="liquid-send"
-              aria-label="提交需求"
-            >
-              <span className="hidden sm:inline">继续</span>
-              <SendHorizontal className="size-4" />
-            </button>
-          </div>
+          <GlassButton
+            size="lg"
+            material="tinted"
+            className="composer-submit !px-3 sm:!px-5"
+            icon={<SendHorizontal aria-hidden />}
+            onClick={handleSubmit}
+            disabled={!canSend}
+            aria-label="提交需求"
+          >
+            <span className="hidden sm:inline">继续</span>
+          </GlassButton>
         </div>
-      </div>
+      </GlassCard>
 
       <input
         ref={fileInputRef}
@@ -304,7 +232,7 @@ export function BoltStyleComposer({
         className="hidden"
         accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
         multiple
-        onChange={(e) => handleFiles(e.target.files, 'file')}
+        onChange={(event) => handleFiles(event.target.files, 'file')}
       />
       <input
         ref={imageInputRef}
@@ -312,7 +240,7 @@ export function BoltStyleComposer({
         className="hidden"
         accept="image/*"
         multiple
-        onChange={(e) => handleFiles(e.target.files, 'image')}
+        onChange={(event) => handleFiles(event.target.files, 'image')}
       />
     </div>
   )

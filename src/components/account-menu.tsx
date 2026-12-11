@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
 import {
   History,
   CircleHelp,
@@ -8,6 +7,15 @@ import {
   UserRound,
   LogOut,
 } from 'lucide-react'
+import {
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuGroup,
+  GlassMenuItem,
+  GlassMenuLabel,
+  GlassMenuSeparator,
+  GlassMenuTrigger,
+} from '@/components/liquid-glass/glass-menu'
 
 const ACCOUNT = {
   name: '韩宇翔',
@@ -23,39 +31,9 @@ const MENU_ITEMS = [
 ] as const
 
 export function AccountMenu() {
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    if (!open) return
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-
-    window.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open])
-
   return (
-    <div className="account-menu" ref={rootRef}>
-      <button
-        type="button"
-        className="account-trigger"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => setOpen((value) => !value)}
-      >
+    <GlassMenu>
+      <GlassMenuTrigger aria-label={ACCOUNT.name} className="!px-2 sm:!px-3">
         <span className="account-name">{ACCOUNT.name}</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -66,44 +44,36 @@ export function AccountMenu() {
           className="account-avatar"
           draggable={false}
         />
-      </button>
+      </GlassMenuTrigger>
 
-      {open ? (
-        <div className="account-popover" role="menu">
-          <div className="account-popover-head">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ACCOUNT.avatar}
-              alt=""
-              width={32}
-              height={32}
-              className="account-avatar account-avatar-lg"
-              draggable={false}
-            />
-            <div className="account-popover-meta">
-              <div className="account-popover-name">{ACCOUNT.name}</div>
-              <div className="account-popover-hint">+86 185****3007</div>
-            </div>
-          </div>
-          <div className="account-popover-list">
-            {MENU_ITEMS.map((item) => {
-              const Icon = item.icon
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="menuitem"
-                  className={`account-menu-item${'danger' in item && item.danger ? ' is-danger' : ''}`}
-                  onClick={() => setOpen(false)}
-                >
-                  <Icon className="size-4 shrink-0 opacity-80" />
-                  <span>{item.label}</span>
-                </button>
-              )
-            })}
-          </div>
+      <GlassMenuContent align="end" className="popup-menu w-52">
+        <div className="popup-menu-items">
+          <GlassMenuGroup>
+            <GlassMenuLabel className="account-popover-head !opacity-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ACCOUNT.avatar}
+                alt=""
+                width={32}
+                height={32}
+                className="account-avatar account-avatar-lg"
+                draggable={false}
+              />
+              <span className="grid gap-1">
+                <span className="text-sm font-semibold">{ACCOUNT.name}</span>
+                <span className="text-xs tabular-nums opacity-65">+86 185****3007</span>
+              </span>
+            </GlassMenuLabel>
+            <GlassMenuSeparator />
+            {MENU_ITEMS.map(({ id, icon: Icon, label, ...item }) => (
+              <GlassMenuItem key={id} label={label} destructive={'danger' in item && item.danger}>
+                <Icon aria-hidden className="opacity-80" />
+                {label}
+              </GlassMenuItem>
+            ))}
+          </GlassMenuGroup>
         </div>
-      ) : null}
-    </div>
+      </GlassMenuContent>
+    </GlassMenu>
   )
 }

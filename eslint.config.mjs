@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Keep the upstream Liquid Glass sources verbatim.
+    "src/components/liquid-glass/**",
   ]),
 ]);
 

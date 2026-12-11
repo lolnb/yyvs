@@ -12,6 +12,8 @@
     "@gsap/react": "^2.1.2",
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^1.12.98",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "gsap": "^3.15.0",
     "lucide-react": "^1.43.0",
     "next": "16.3.1",
